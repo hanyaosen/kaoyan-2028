@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2028 考研公共课全景规划看板（数 / 英 / 政）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #475569;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .check-done {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+    .gantt-cell {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .gantt-cell:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.12);
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Progress -->
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">2028 考研 · 电气工科版</span>
+              <span class="text-xs text-slate-500 hidden sm:inline">周期：2026.12 — 2027.12</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 mt-0.5">
+              公共课全景规划看板（数学 · 英语 · 政治）
+            </h1>
+          </div>
+          <div class="flex items-center gap-1.5 lg:hidden">
+            <button id="btnSyncMobile" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition">同步</button>
+            <button id="btnExportMobile" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition">导出清单</button>
+          </div>
+        </div>
+
+        <!-- Global Track Switchers -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Math Track -->
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="数学卷种切换">
+            <span class="text-xs font-semibold text-indigo-700 px-2">数学</span>
+            <button type="button" data-track="math" data-val="math1" class="track-btn px-2.5 py-1 text-xs font-medium rounded-lg transition">数一</button>
+            <button type="button" data-track="math" data-val="math2" class="track-btn px-2.5 py-1 text-xs font-medium rounded-lg transition">数二</button>
+            <button type="button" data-track="math" data-val="math3" class="track-btn px-2.5 py-1 text-xs font-medium rounded-lg transition">数三</button>
+          </div>
+
+          <!-- English Track -->
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="英语卷种切换">
+            <span class="text-xs font-semibold text-emerald-700 px-2">英语</span>
+            <button type="button" data-track="eng" data-val="eng1" class="track-btn px-2.5 py-1 text-xs font-medium rounded-lg transition">英一</button>
+            <button type="button" data-track="eng" data-val="eng2" class="track-btn px-2.5 py-1 text-xs font-medium rounded-lg transition">英二</button>
+          </div>
+
+          <!-- Politics Track -->
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="政治方案切换">
+            <span class="text-xs font-semibold text-amber-700 px-2">政治</span>
+            <button type="button" data-track="pol" data-val="polA" class="track-btn px-2.5 py-1 text-xs font-medium rounded-lg transition">A·均衡70+</button>
+            <button type="button" data-track="pol" data-val="polB" class="track-btn px-2.5 py-1 text-xs font-medium rounded-lg transition">B·极简60+</button>
+            <button type="button" data-track="pol" data-val="polC" class="track-btn px-2.5 py-1 text-xs font-medium rounded-lg transition">C·极旱75+</button>
+          </div>
+
+          <!-- Desktop Actions -->
+          <div class="hidden lg:flex items-center gap-2 ml-1">
+            <button id="btnSyncDesktop" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+              跨端同步
+            </button>
+            <button id="btnExportDesktop" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+              导出 Markdown
+            </button>
+            <button id="btnResetOpen" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 transition">
+              重置进度
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar & Main Tabs -->
+      <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Tabs -->
+        <nav class="flex flex-wrap gap-1.5" aria-label="主导航">
+          <button type="button" data-tab="overview" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-200">
+            1. 全景总览与时间轴
+          </button>
+          <button type="button" data-tab="stages" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-200">
+            2. 分阶段任务与目标
+          </button>
+          <button type="button" data-tab="exam" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-200">
+            3. 试卷结构与范围
+          </button>
+          <button type="button" data-tab="teachers" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-200">
+            4. 名师网课与书单
+          </button>
+          <button type="button" data-tab="supplements" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-200">
+            5. 考场战术与补充
+          </button>
+        </nav>
+
+        <!-- Overall Progress Meter -->
+        <div class="flex items-center gap-3 min-w-[210px]">
+          <div class="flex-1">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-slate-600">全程总打卡进度</span>
+              <span id="globalProgressText" class="font-bold text-indigo-700">0% (0/0)</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div id="globalProgressBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <button id="btnResetMobile" type="button" class="lg:hidden px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-600 hover:bg-slate-50">重置</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Active Track Summary Banner -->
+    <section id="trackBanner" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">当前联动配置</div>
+          <div id="bannerTitle" class="text-base sm:text-lg font-bold"></div>
+          <p id="bannerDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+          <div class="bg-white/10 rounded-xl px-3 py-2 text-center border border-white/10">
+            <div class="text-[11px] text-indigo-200">数学进度</div>
+            <div id="statMathPct" class="text-base font-bold mt-0.5">0%</div>
+          </div>
+          <div class="bg-white/10 rounded-xl px-3 py-2 text-center border border-white/10">
+            <div class="text-[11px] text-emerald-200">英语进度</div>
+            <div id="statEngPct" class="text-base font-bold mt-0.5">0%</div>
+          </div>
+          <div class="bg-white/10 rounded-xl px-3 py-2 text-center border border-white/10">
+            <div class="text-[11px] text-amber-200">政治进度</div>
+            <div id="statPolPct" class="text-base font-bold mt-0.5">0%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: OVERVIEW -->
+    <section id="view-overview" class="view-panel space-y-6">
+      <!-- 12-Month Coordinated Gantt -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">三科 12 个月协同作战甘特图（2026.12 — 2027.12）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">点击任意阶段色块可查看该阶段核心目的、每日时长与关键交付物；已避开三科同时冲峰</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500"></span>数学（张宇基础→蓝红混搭）</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>英语（三合一精华线）</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span>政治（上半年零投入）</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pb-2">
+          <div class="min-w-[760px]">
+            <!-- Month Header -->
+            <div class="grid grid-cols-13 gap-1 text-[11px] font-semibold text-slate-500 mb-2" style="grid-template-columns: 96px repeat(13, minmax(0, 1fr));">
+              <div class="px-2 py-1">科目 / 月份</div>
+              <div class="text-center py-1 bg-slate-50 rounded">26.12</div>
+              <div class="text-center py-1 bg-slate-50 rounded">27.01</div>
+              <div class="text-center py-1 bg-slate-50 rounded">02</div>
+              <div class="text-center py-1 bg-slate-50 rounded">03</div>
+              <div class="text-center py-1 bg-slate-50 rounded">04</div>
+              <div class="text-center py-1 bg-rose-50 text-rose-700 rounded" title="校内期末周保底不断线">05末</div>
+              <div class="text-center py-1 bg-rose-50 text-rose-700 rounded" title="校内期末周保底不断线">06末</div>
+              <div class="text-center py-1 bg-indigo-50 text-indigo-700 rounded">07暑</div>
+              <div class="text-center py-1 bg-indigo-50 text-indigo-700 rounded">08暑</div>
+              <div class="text-center py-1 bg-slate-50 rounded">09</div>
+              <div class="text-center py-1 bg-slate-50 rounded">10</div>
+              <div class="text-center py-1 bg-amber-50 text-amber-700 rounded">11冲</div>
+              <div class="text-center py-1 bg-amber-50 text-amber-700 rounded">12考</div>
+            </div>
+
+            <!-- Gantt Rows container -->
+            <div id="ganttContainer" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Selected Gantt Detail Box -->
+        <div id="ganttDetailBox" class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+          <div class="text-xs font-semibold text-slate-500">点击上方任意色块查看阶段速览</div>
+        </div>
+      </div>
+
+      <!-- Charts & Schedule Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Daily Hours Stacked Chart -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+          <div class="mb-3">
+            <h3 class="text-base font-bold text-slate-900">公共课每日建议有效学时分配（小时/天）</h3>
+            <p class="text-xs text-slate-500 mt-0.5">5–6月已为校内期末周预留保底缓冲；剩余时段留给电气专业课与休息</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="hoursChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Biological Clock & Core Rules -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">考场生物钟与全科协同铁律</h3>
+            <div class="mt-3 space-y-3">
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-indigo-800">上午 08:30 — 11:30</span>
+                  <span class="text-[11px] font-semibold text-indigo-600">数学（初试第二天上午）</span>
+                </div>
+                <p class="text-xs text-slate-700 mt-1">暑期强化及 9–12 月真题/模考严格锁死上午 3 小时，让大脑逻辑与计算峰值对齐真实考场。</p>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-emerald-800">下午 14:00 — 17:00</span>
+                  <span class="text-[11px] font-semibold text-emerald-600">英语（初试第一天下午）</span>
+                </div>
+                <p class="text-xs text-slate-700 mt-1">9 月起阅读二刷、小三门与 11 月全真模考统一移至下午 2 点后，抵抗午后犯困，训练 170 分钟收卷节奏。</p>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-800">晚间碎片 / 12月上午</span>
+                  <span class="text-[11px] font-semibold text-amber-600">政治（初试第一天上午）</span>
+                </div>
+                <p class="text-xs text-slate-700 mt-1">2027 上半年零投入；7–8 月晚间 1 小时听徐涛当调剂；11 月小程序碎片刷各家模拟卷选择；12 月拉满背肖四。</p>
+              </div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <strong class="text-slate-700">电气专业课协调提醒：</strong>数学 + 专业课占初试 300/500 分。政治和英语严格控时，绝不用低效抄翻译或提前囤书挤占数学与电路/专业课的整块时间。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: STAGES & GOALS -->
+    <section id="view-stages" class="view-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="科目筛选">
+          <button type="button" data-subj-filter="all" class="subj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border">全部三科</button>
+          <button type="button" data-subj-filter="math" class="subj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border">数学（4阶段）</button>
+          <button type="button" data-subj-filter="eng" class="subj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border">英语（5阶段）</button>
+          <button type="button" data-subj-filter="pol" class="subj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border">政治（5阶段）</button>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <span>勾选自动保存至本地浏览器</span>
+          <button id="btnToggleUnchecked" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium transition">
+            仅看未完成
+          </button>
+        </div>
+      </div>
+
+      <div id="stagesListContainer" class="space-y-5"></div>
+    </section>
+
+    <!-- VIEW 3: EXAM STRUCTURE & SCOPE -->
+    <section id="view-exam" class="view-panel hidden space-y-6">
+      <!-- Math Structure -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Mathematics · 满分 150 分 / 180 分钟</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">考研数学：数一 vs 数二 vs 数三 试卷结构与考试范围区别</h2>
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            统一题型：10单选(50分) + 6填空(30分) + 6解答(70分)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-5">
+            <div class="text-xs font-semibold text-slate-600 mb-2">各卷种科目分值占比对比（%）</div>
+            <div class="relative h-72">
+              <canvas id="mathScopeChart"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-7 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <th class="p-2.5 font-semibold">对比维度</th>
+                  <th id="th-math1" class="p-2.5 font-semibold">数学一（301）</th>
+                  <th id="th-math2" class="p-2.5 font-semibold">数学二（302）</th>
+                  <th id="th-math3" class="p-2.5 font-semibold">数学三（303）</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="p-2.5 font-semibold text-slate-900">适用专业</td>
+                  <td id="td-math1-1" class="p-2.5">工学学硕主力（如电气工程 0808）、部分高要求专硕</td>
+                  <td id="td-math2-1" class="p-2.5">多数工学专硕（如能源动力/电气 085801）及部分工科</td>
+                  <td id="td-math3-1" class="p-2.5">经济学、管理学类（电气考生一般不考）</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-slate-900">科目占比</td>
+                  <td id="td-math1-2" class="p-2.5">高数 60%（约90分）<br>线代 20%（约30分）<br>概率 20%（约30分）</td>
+                  <td id="td-math2-2" class="p-2.5">高数 80%（约120分）<br>线代 20%（约30分）<br><strong class="text-emerald-700">不考概率论</strong></td>
+                  <td id="td-math3-2" class="p-2.5">微积分 60%（约90分）<br>线代 20%（约30分）<br>概率 20%（约30分）</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-slate-900">高数核心差异</td>
+                  <td id="td-math1-3" class="p-2.5"><strong>范围最广</strong>：全考！独有向量代数与空间解析几何、三重积分、曲线曲面积分（格林/高斯/斯托克斯）、傅里叶级数、欧拉方程</td>
+                  <td id="td-math2-3" class="p-2.5"><strong>范围最窄但抠得最深</strong>：不考空间几何、三重积分、线面积分、无穷级数；<strong>物理应用（做功、静压力、形心）</strong>与高阶计算要求极细</td>
+                  <td id="td-math3-3" class="p-2.5">不考空间几何、线面积分、物理应用与傅里叶级数；独有<strong>经济学应用</strong>（边际/弹性）与<strong>差分方程</strong></td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-slate-900">线代差异</td>
+                  <td id="td-math1-4" class="p-2.5">六章全考，独有<strong>向量空间</strong>（基变换、过渡矩阵）</td>
+                  <td id="td-math2-4" class="p-2.5">不考向量空间，其余与数一几乎完全相同</td>
+                  <td id="td-math3-4" class="p-2.5">不考向量空间，其余与数一、数二基本一致</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-slate-900">概率论差异</td>
+                  <td id="td-math1-5" class="p-2.5">全考，独有<strong>区间估计、假设检验</strong>及估计量评选标准</td>
+                  <td id="td-math2-5" class="p-2.5"><strong class="text-emerald-700">整科不考</strong></td>
+                  <td id="td-math3-5" class="p-2.5">不考区间估计与假设检验，其余同数一</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-slate-700">
+          <strong class="text-indigo-900">2027 最新命题趋势提醒：</strong>选填高达 80 分（每题 5 分，容错极低）；近年反复考查曾被考生“战略性放弃”的冷门考点（如 2027 刚考了<strong>形心与矩估计</strong>），无论数一还是数二都必须做到考纲无死角覆盖。
+        </div>
+      </div>
+
+      <!-- English Structure -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">English · 满分 100 分 / 180 分钟</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">考研英语：英语一（201）vs 英语二（204）试卷结构与范围区别</h2>
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            大纲词表基本一致（约5500词），深度与主观题分值不同
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <th class="p-2.5 font-semibold">题型模块</th>
+                <th id="th-eng1" class="p-2.5 font-semibold">英语一（201 · 学硕/部分专硕）</th>
+                <th id="th-eng2" class="p-2.5 font-semibold">英语二（204 · 多数专硕）</th>
+                <th class="p-2.5 font-semibold">核心区别与备考策略</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-900">完形填空</td>
+                <td id="td-eng1-1" class="p-2.5">20 题 × 0.5 分 = <strong>10 分</strong>（约240–350词）</td>
+                <td id="td-eng2-1" class="p-2.5">20 题 × 0.5 分 = <strong>10 分</strong>（约240–280词）</td>
+                <td class="p-2.5">2013年后难度显著下降，9月底先裸测再决定是否听课，重点练逻辑连接词</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-900">阅读理解 Part A</td>
+                <td id="td-eng1-2" class="p-2.5">4 篇 × 5 题 × 2 分 = <strong>40 分</strong></td>
+                <td id="td-eng2-2" class="p-2.5">4 篇 × 5 题 × 2 分 = <strong>40 分</strong></td>
+                <td class="p-2.5">英一长难句更长（均值约28.6词）、熟词僻义频次超英二两倍、干扰项更隐蔽；英二题干定位更直接</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-900">新题型 Part B</td>
+                <td id="td-eng1-3" class="p-2.5">5 题 × 2 分 = <strong>10 分</strong><br>（七选五 / 排序 / 小标题三选一）</td>
+                <td id="td-eng2-3" class="p-2.5">5 题 × 2 分 = <strong>10 分</strong><br>（多项对应 / 小标题二选一）</td>
+                <td class="p-2.5">性价比最高模块，9月初按题型分类集中练，英一重点防排序题“连环错”</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-900">翻译 Part C</td>
+                <td id="td-eng1-4" class="p-2.5">5 个长难句划线英译汉 = <strong>10 分</strong></td>
+                <td id="td-eng2-4" class="p-2.5">约150词完整段落英译汉 = <strong>15 分</strong></td>
+                <td class="p-2.5"><strong>重大差异：</strong>英二占15分且文风平实，投入产出比极高必争10–12分；英一重主干拆分采分</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-900">写作（小+大）</td>
+                <td id="td-eng1-5" class="p-2.5">小作文 <strong>10 分</strong>（约100词）<br>大作文 <strong>20 分</strong>（160–200词，图画/近年出现双图表）</td>
+                <td id="td-eng2-5" class="p-2.5">小作文 <strong>10 分</strong>（约100词）<br>大作文 <strong>15 分</strong>（150词+，动/静态图表为主）</td>
+                <td class="p-2.5">2027初试强反模板：英一考双图表数据解读+多指令小作文；英二考静态图+职场情境应用文，须建小众活框架</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Politics Structure -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Politics · 101 思想政治理论 · 满分 100 分 / 180 分钟</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">考研政治：试卷题型结构与六大模块分值范围</h2>
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+            全国统一卷（不分学硕专硕）
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-5">
+            <div class="text-xs font-semibold text-slate-600 mb-2">现行大纲六大模块分值占比（%）</div>
+            <div class="relative h-72">
+              <canvas id="politicsScopeChart"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">单项选择题（第1–16题）</div>
+                <div class="text-xl font-bold text-slate-900 mt-1">16 分 <span class="text-xs font-normal text-slate-500">(16×1分)</span></div>
+                <div class="text-xs text-slate-600 mt-1">基础送分盘，目标拿 13–15 分</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-xs text-amber-800 font-semibold">多项选择题（第17–33题）</div>
+                <div class="text-xl font-bold text-amber-900 mt-1">34 分 <span class="text-xs font-normal text-amber-700">(17×2分)</span></div>
+                <div class="text-xs text-amber-800 mt-1"><strong>拉分核心！</strong>多选少选均0分，近年设坑极隐蔽</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">材料分析题（第34–38题）</div>
+                <div class="text-xl font-bold text-slate-900 mt-1">50 分 <span class="text-xs font-normal text-slate-500">(5×10分)</span></div>
+                <div class="text-xs text-slate-600 mt-1">对应马原、习思想/毛中特、史纲、思修、当代</div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2 text-slate-700">
+              <div><strong>六大模块权重：</strong>马原（22%，理解最难、工科生靠徐涛破冰）+ 习思想（22%，紧跟时政会议）+ 史纲（15%，时间轴+周年事件）+ 思修法基（15%，最易拿分）+ 毛中特（13%）+ 时政与当代（13%）。</div>
+              <div><strong>水区 vs 极旱区核心真相：</strong>“旱区”（京沪浙苏等）<strong>只压人工评阅的 50 分大题</strong>（通常落到 27–32 分），绝不压机器阅卷的 50 分选择题！极旱区想上 75+，选择题必须死守 <strong>42 分以上</strong>。</div>
+              <div><strong>2028 专属节点提醒：</strong>2027 年恰逢建军百年、香港回归 30 周年等重大节点，2027 年 9 月中下旬新大纲会有较多更新，因此前期绝不囤旧版背诵书。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: TEACHERS & BOOKS -->
+    <section id="view-teachers" class="view-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-tb-mode="teachers" class="tb-mode-btn px-4 py-1.5 rounded-xl text-xs font-semibold border transition">名师网课地图（听谁的课）</button>
+          <button type="button" data-tb-mode="books" class="tb-mode-btn px-4 py-1.5 rounded-xl text-xs font-semibold border transition">分批购书总清单 & 避雷区</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-tb-subj="all" class="tb-subj-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition">全部</button>
+          <button type="button" data-tb-subj="math" class="tb-subj-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition">数学</button>
+          <button type="button" data-tb-subj="eng" class="tb-subj-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition">英语</button>
+          <button type="button" data-tb-subj="pol" class="tb-subj-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition">政治</button>
+        </div>
+      </div>
+
+      <div id="teachersBooksContainer" class="space-y-5"></div>
+    </section>
+
+    <!-- VIEW 5: SUPPLEMENTS & TACTICS -->
+    <section id="view-supplements" class="view-panel hidden space-y-6">
+      <!-- Exam Room 180-Min Discipline -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-1">三科考场 180 分钟黄金时间分配与止损纪律</h2>
+        <p class="text-xs text-slate-500 mb-4">在 9–12 月真题和模考阶段必须练成肌肉记忆，防止“会做但算不完/涂卡来不及”</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-2">
+            <div class="font-bold text-indigo-900 text-sm">数学（第二天上午 8:30–11:30）</div>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+              <li><strong>16 道选填（80分）：</strong>严格控制在 <strong>60–80 分钟内</strong>；单题超 3–5 分钟无思路果断跳过，善用特殊值、排除法。</li>
+              <li><strong>6 道大题（70分）：</strong>留足 <strong>100 分钟以上</strong>；前 4 道常规大题稳拿过程分，后 2 道压轴题卡壳也写清定义/求导/矩阵变换争步骤分。</li>
+              <li><strong>草稿纸纪律：</strong>折成 6–8 格按题号分区演算，回查选填省出大量时间。</li>
+            </ul>
+          </div>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-2">
+            <div class="font-bold text-emerald-900 text-sm">英语（第一天下午 14:00–17:00）</div>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+              <li><strong>大小作文：</strong>40–50 分钟（先写防后面手抖，大作文控字英一180–210/英二160–180词）。</li>
+              <li><strong>阅读理解：</strong>65–70 分钟（单篇超 20 分钟立刻止损）。</li>
+              <li><strong>新题型 15 分钟 → 翻译 20 分钟 → 完形 10–15 分钟</strong>。</li>
+              <li><strong>涂卡与机动：</strong>15–25 分钟，每完成一个客观题大模块顺手涂卡，目标 170 分钟稳妥收卷。</li>
+            </ul>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-2">
+            <div class="font-bold text-amber-900 text-sm">政治（第一天上午 8:30–11:30）</div>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+              <li><strong>33 道选择题（50分）：</strong>控制在 <strong>40–50 分钟内</strong>（单选快准、多选逐项辨错，不纠结修改第一直觉除非找到确凿硬伤）。</li>
+              <li><strong>立刻涂卡：</strong>5 分钟核对机读卡，绝不留到最后 3 分钟。</li>
+              <li><strong>5 道分析题（50分）：</strong>约 <strong>115–125 分钟</strong>（每题 22–25 分钟，先审题分点列原理再结合材料，字迹工整占满答题框 80%）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI + GoodNotes Workflow -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-1">专属提效外挂：纸质书 + GoodNotes + AI 闭环工作流</h2>
+        <p class="text-xs text-slate-500 mb-4">整合自你的 Notebook《考研AI学习平台规划》与三科笔记，拒绝“生产性拖延”</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">1. 纸质书为主阵地</div>
+            <p class="text-slate-600 leading-relaxed">数学计算、英语纯刷题卷、政治一刷和肖八肖四模考全部在纸上完成，保留真实考场圈画与演算手感。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">2. AI 分级提示不剧透</div>
+            <p class="text-slate-600 leading-relaxed">数学/专业课拍照发给专属家教技能，卡壳时按“一级提示 → 二级提示 → 完整解析”推进，绝不直接背答案；英语长难句直接拍照拆主干，替代耗时手译本。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">3. 数学三层归因错题卡</div>
+            <p class="text-slate-600 leading-relaxed">不抄满屏过程、不写“粗心”，按【现象（题号+错在哪步）→ 归因标签（概念混淆/路径依赖/计算陷阱/策略失当/模型缺失）→ 自检证据】缩成一屏贴进 GoodNotes，每周日扫一遍。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">4. B站定点切片替代长课</div>
+            <p class="text-slate-600 leading-relaxed">9月后彻底戒掉全套长网课！遇到卡壳直接搜题号切片（数学：没咋了/心一学长/凯哥/夜雨/阿赞学长），看懂即关，把时间还给动笔刷题。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Electrical Engineering Strategic Supplements -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-3">28 考研电气方向补充提醒（避坑与定校决策）</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700">
+          <div class="p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">1. 未定校前的“向下兼容”打底原则</div>
+            <p>电气学硕（0808）普遍考<strong>数一 + 英一</strong>，电气/能源动力专硕（085801）多数考<strong>数二 + 英二</strong>（少数名校专硕也考数一/英一）。初试调剂规则通常是<strong>数一可调数二、英一可调英二，反向基本不行</strong>。因此 2027 春季定校前，英语按英一打底、数学先攻高数/线代公共核心，确认卷种后再买对应真题书。</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">2. 2027 年 5–6 月大三下期末周防线</div>
+            <p>在校生最容易在 5–6 月期末周彻底断线，导致暑期被迫重学。期末考期间切换<strong>“保底不断线模式”</strong>：数学每天 30–60 分钟刷基础计算不断手，英语每天 20 分钟 APP 背词 + 1–2 段精读，政治保持零投入，考完立刻切入暑期峰值。</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">3. 严禁提前买“28考研预售全家桶”</div>
+            <p>政治 2027 年 9 月新大纲更新幅度大且预售常拖发《肖四》；数学 2028 新版《880》《660》和含 2027 真题的真题书要 2027 春夏才出；英语写作书必须等 2027 秋买收录 2027 双图表趋势的 28 新版。严格按阶段买现货，省钱又省心。</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">4. 公共课总预算参考（分批现货）</div>
+            <p>数学（除已买张宇30讲外，强化讲义+880+660高数+李艳芳真题+李林6+4+超越卷）约 250–350 元；英语（闪过/红宝书+真题解析+纯真题卷+字帖+28版写作书）约 200–350 元；政治（5–6本现货+几元小程序）约 150–200 元。三科纸质总预算约 <strong>600–900 元</strong>即可跑通全程。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- In-page Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">确认重置所有打卡与购书勾选？</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">此操作将清空当前浏览器本地保存的所有阶段任务、目标验收和购书勾选记录，但会保留你当前的卷种选择。</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btnResetCancel" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">取消</button>
+        <button id="btnResetConfirm" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Cross-Device Sync Modal -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">跨设备同步进度（电脑 ↔ iPad）</h3>
+        <button id="btnSyncClose" type="button" class="text-xs text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100">关闭</button>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-semibold text-slate-700">1. 从当前设备导出进度码</div>
+        <p class="text-[11px] text-slate-500">点击复制进度码，通过微信/备忘录发到另一台设备。</p>
+        <button id="btnCopySyncCode" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">一键复制当前进度码</button>
+      </div>
+      <div class="pt-3 border-t border-slate-100 space-y-2">
+        <div class="text-xs font-semibold text-slate-700">2. 导入另一台设备的进度码</div>
+        <textarea id="syncCodeInput" rows="3" placeholder="在此粘贴另一台设备复制的进度码..." class="w-full rounded-xl border border-slate-300 p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <div id="syncErrorMsg" class="text-[11px] text-rose-600 hidden"></div>
+        <button id="btnImportSyncCode" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">导入并同步进度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg transition"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "kaoyan_2028_planner_v1";
+
+      const DEFAULT_STATE = {
+        math: "math1",
+        eng: "eng1",
+        pol: "polA",
+        activeTab: "overview",
+        subjFilter: "all",
+        onlyUnchecked: false,
+        tbMode: "teachers",
+        tbSubj: "all",
+        checked: {}
+      };
+
+      let state = loadState();
+      let hoursChartInstance = null;
+      let mathScopeChartInstance = null;
+      let politicsScopeChartInstance = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_STATE, checked: {} };
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_STATE, ...parsed, checked: parsed.checked || {} };
+        } catch (e) {
+          return { ...DEFAULT_STATE, checked: {} };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add("hidden"), 2600);
+      }
+
+      // Dynamic Stage Data Builder
+      function getStagesData() {
+        const isMath2 = state.math === "math2";
+        const isMath1 = state.math === "math1";
+        const isEng1 = state.eng === "eng1";
+        const polMode = state.pol;
+
+        const mathStages = [
+          {
+            id: "m1",
+            subject: "math",
+            badge: "数学 · 阶段一",
+            title: "基础奠基期（张宇《基础30讲》单线起步）",
+            time: "2026.12 — 2027.06",
+            hours: "2 — 3.5 小时/天（5–6月期末周保底 30–60 分钟）",
+            why: "砍掉低效的“细过大学教材”，直接依托已买的《基础30讲》从底层概念过渡到考研真题语境，打通计算基本功。",
+            tasks: [
+              { id: "m1_t1", text: isMath2
+                ? "严格按【高数 → 线代】单线推进（数二整科跳过概率论，把省出的时间加码到高数计算与物理应用）"
+                : "严格按【高数 → 线代 → 概率】单线连续推进，严禁三科同时铺开" },
+              { id: "m1_t2", text: "高数/线代听张宇《基础30讲》，主动做减法：跳过超实数、趋核速度、脱帽法等偏纲炫技内容" },
+              { id: "m1_t3", text: "每听完一章 1–2 天内独立算透书上例题与课后题；手生再挑刷《1000题》A组（勿死磕整本）" },
+              { id: "m1_t4", text: "若前期计算错误率 >30%，尽早补一本杨超《三大计算》专练极限/求导/积分肌肉记忆" }
+            ],
+            goals: [
+              { id: "m1_g1", text: "产出《公式大盘点 1.0》（整理成一屏卡片贴进 GoodNotes）" },
+              { id: "m1_g2", text: "6月底完成 1 套早年/近十年真题试水（允许翻公式），亲手摸清 80 分选填 + 70 分大题节奏" },
+              { id: "m1_g3", text: "5–6月校内期末周不断线，保持基础计算手感" }
+            ]
+          },
+          {
+            id: "m2",
+            subject: "math",
+            badge: "数学 · 阶段二",
+            title: "暑期强化攻坚期（蓝红混搭 · 拉开30分窗口）",
+            time: "2027.07 — 2027.08",
+            hours: "4 — 5 小时/天（固定上午 8:30–11:30 主攻）",
+            why: "从“听懂知识点”切换到“看到题目信号 → 立刻调用首步动作 + 核对适用条件”，吃透主力习题册并消灭冷门考点盲区。",
+            tasks: [
+              { id: "m2_t1", text: isMath1
+                ? "高数转武忠祥《高数辅导讲义》+《660》高数选填 +《880》高数（数一另补张宇线面积分、方浩级数）"
+                : (isMath2
+                  ? "高数转武忠祥《高数辅导讲义》+《660》高数选填 +《880》高数（重点攻克一元微积分物理应用：做功/静压力/形心）"
+                  : "微积分转武忠祥《高数辅导讲义》+《660》高数选填 +《880》高数（补经济学边际弹性与差分方程）") },
+              { id: "m2_t2", text: "线代跟姜晓千强化讲义（或李永乐）+《880》线代；若仍觉章节割裂，B站补“没咋了”通法专题" },
+              ...(isMath2 ? [] : [{ id: "m2_t3", text: "概率论跟方浩《概率论就这点事》（求稳选余丙森）+《880》概率（不建议跟张宇概率9讲）" }]),
+              { id: "m2_t4", text: "死守听课与动手做题时间比 1:2 至 1:3；卡壳直接搜 B 站“没咋了(880)/心一学长(660)”按题号看切片" },
+              { id: "m2_t5", text: "用 GoodNotes 建立“三层归因”错题本（现象 → 5类归因标签 → 自检证据），每周日横向复盘 15 分钟" }
+            ],
+            goals: [
+              { id: "m2_g1", text: "脱离视频独立刷题，《880》分章正确率稳定在 60%–80% 以上" },
+              { id: "m2_g2", text: "升级《公式大盘点 2.0》（补齐所有二级结论的适用前提条件与反例）" },
+              { id: "m2_g3", text: isMath1
+                ? "消灭冷门考点：空间几何、曲线曲面积分、傅里叶级数、区间估计与假设检验全覆盖"
+                : (isMath2 ? "消灭冷门考点：形心、做功、静压力、反常积分审敛法全覆盖" : "消灭冷门考点：差分方程、经济学应用、矩估计与最大似然估计全覆盖") }
+            ]
+          },
+          {
+            id: "m3",
+            subject: "math",
+            badge: "数学 · 阶段三",
+            title: "真题实战期（全真限时 + 踩点得分定型）",
+            time: "2027.09 — 2027.10",
+            hours: "3.5 — 4.5 小时/天（固定上午 8:30–11:30）",
+            why: "摸清命题组真实出题风格与计算量，固化 180 分钟考场时间纪律与草稿纸分区习惯。",
+            tasks: [
+              { id: "m3_t1", text: "使用 2028 新版李艳芳《历年真题解析及复习思路》，限时 3 小时刷透近 15–20 年真题（可留近2年11月检验）" },
+              { id: "m3_t2", text: "草稿纸折成 6–8 格按题号演算，当天判卷复盘，隔 1–2 周把错题和《880》对应题型打包重做" },
+              { id: "m3_t3", text: "9月起戒掉全套冲刺长网课，只针对反复错的题型在 B 站看短专题（如武忠祥17堂课/凯哥/夜雨）" }
+            ],
+            goals: [
+              { id: "m3_g1", text: "固化考场纪律：16道选填 60–80 分钟内（单题超3–5分钟跳过），6道大题留足 100 分钟+" },
+              { id: "m3_g2", text: "产出红字核心交付物《做题步骤、技巧思路》（题型识别信号 → 首步动作 → 大题踩点步骤）" }
+            ]
+          },
+          {
+            id: "m4",
+            subject: "math",
+            badge: "数学 · 阶段四",
+            title: "模考冲刺与收口期（抗压演练 + 考前保温）",
+            time: "2027.11 — 2027.12 考前",
+            hours: "3 — 4 小时/天（每天必须动笔保持算感）",
+            why: "适应反套路新题与大计算量，抗击“会做但算不完”，考前两周彻底收口回归个人错题红线。",
+            tasks: [
+              { id: "m4_t1", text: "11月–12月上隔天一套限时模考：李林《6+4套卷》（贴真题稳流程）+ 合工大《超越》（必做，避开共创）" },
+              { id: "m4_t2", text: "稳心态可补余丙森5套卷；每道会做的题必须老实算到最终化简结果，绝不“看思路跳答案”" },
+              { id: "m4_t3", text: "12月中下旬停刷生僻新题，天天过《公式大盘点2.0》《易错知识点》《做题步骤》，每天做少量选填保温" }
+            ],
+            goals: [
+              { id: "m4_g1", text: "高质量吃透 15–25 套模拟卷（宁精勿滥），遇到超长计算或反套路卷心态不崩" },
+              { id: "m4_g2", text: "浓缩出几页纸的《考场执行清单》（时间分配红线 + 高频失误清单），考前几分钟即可扫完" }
+            ]
+          }
+        ];
+
+        const engStages = [
+          {
+            id: "e1",
+            subject: "eng",
+            badge: "英语 · 阶段一",
+            title: "筑基打底期（核心词一轮 + 长难句主干 + 练字）",
+            time: "2026.12 — 2027.03",
+            hours: "1.5 — 2 小时/天",
+            why: "只解决两件底层事：词认得出、句子看得顺。未彻底定校前一律按英语一高标准打底。",
+            tasks: [
+              { id: "e1_t1", text: "纸质词书（《闪过》/《红宝书》/《恋练有词》三选一）为主、墨墨/扇贝 APP 为辅，每天 100–150 词；不听词汇课、不背拼写、避开百词斩" },
+              { id: "e1_t2", text: "语法按基础分流：未过四级啃五大句型与三大从句（刘晓艳/田静）；过四级挑薄弱章节听；六级500+跳过系统课只练“每日一句”" },
+              { id: "e1_t3", text: "每天 10 分钟临摹衡水体练字帖；遇拆不开的长难句直接拍照让 AI 逐层划主干并贴进 GoodNotes" }
+            ],
+            goals: [
+              { id: "e1_g1", text: "完成高频核心词完整一轮，看到英文 3–5 秒内说出中文核心义，识别率 ≥ 75%–80%" },
+              { id: "e1_g2", text: "任抽一句 25–30 词真题长难句，1 分钟内准确划出主干并说清修饰指向" },
+              { id: "e1_g3", text: "建好 GoodNotes 英语文件夹，能工整抄写 100 词英文（字母均匀不连笔）" }
+            ]
+          },
+          {
+            id: "e2",
+            subject: "eng",
+            badge: "英语 · 阶段二",
+            title: "阅读入门与方法落地期（语法收口 + 老真题练手）",
+            time: "2027.04 — 2027.06",
+            hours: "1.5 — 2 小时/天（5–6月期末周保底 40 分钟）",
+            why: "完成从“看得懂”到“按步骤做对题”的过渡，用老真题把刚学的方法跑顺。",
+            tasks: [
+              { id: "e2_t1", text: "4月底至5月初彻底结束所有语法课；单词二轮起转用 APP 碎片快刷（每天 200–250 词，约3–4周一轮）" },
+              { id: "e2_t2", text: "5–6月花 1–2 周听完一位阅读方法课（能读懂但老错跟唐迟；基础弱读不顺跟颉斌斌）" },
+              { id: "e2_t3", text: isEng1
+                ? "用 2006–2010 年英一老真题（共20篇）练手，老真题不做二刷，专门磨合五大题型解法"
+                : "直接打印 2006–2010 年早期真题阅读（共20篇）热身练手，无需花钱买整套英一解析书" },
+              { id: "e2_t4", text: "5–6月期末周每日保底背词 20 分钟 + 精读 1–2 段真题，防语感下滑" }
+            ],
+            goals: [
+              { id: "e2_g1", text: "合书能口述细节、主旨、例证、态度、推理五大阅读题型的固定切入步骤" },
+              { id: "e2_g2", text: "刷完 2006–2010 年 20 篇老真题，单篇耗时 ≤ 22–25 分钟，脱词典读懂大意 ≥ 75%" },
+              { id: "e2_g3", text: "在 GoodNotes 产出 1 页《阅读五大题型解题步骤卡》" }
+            ]
+          },
+          {
+            id: "e3",
+            subject: "eng",
+            badge: "英语 · 阶段三",
+            title: "暑期核心真题一刷攻坚期（四步精读闭环）",
+            time: "2027.07 — 2027.08",
+            hours: "2 — 2.5 小时/天（严控时长，不挤占数学峰值）",
+            why: "全年最核心提分期：拒绝敷衍刷题，也拒绝耗时 2.5 小时的全文手抄翻译，把单篇精读压缩在 1.5 小时内拉满质量。",
+            tasks: [
+              { id: "e3_t1", text: "精刷 2011–2022 核心年份阅读一刷（初期两天一篇，熟练后一天一篇），限时 18–20 分钟不查词做完" },
+              { id: "e3_t2", text: "简单句心译跳过，只把卡壳长难句和错题定位句动笔拆分（拍照丢给 AI 拆解）" },
+              { id: "e3_t3", text: "逐项定性错误选项设坑手法（无中生有/偷换概念/范围扩大/正话反说/过度推理），错因落到4类标签" },
+              { id: "e3_t4", text: isEng1
+                ? "单词二/三轮升级为死盯【熟词僻义】（英一频次超英二两倍）与【同义替换词对】，摘录进 GoodNotes 和 APP 生词本"
+                : "单词二/三轮升级为重点积累真题高频【熟词僻义】与【同义替换词对】，导入 APP 生词本滚动复习" }
+            ],
+            goals: [
+              { id: "e3_g1", text: "2011–2022 年核心阅读至少刷透 10–12 套，合上解析无陌生高频词、无拆不开的句子" },
+              { id: "e3_g2", text: "单篇限时稳进 18–20 分钟，正确率稳定在 65%–75%（每篇错 1–2 题以内）" },
+              { id: "e3_g3", text: "GoodNotes 沉淀出个人专属《真题高频熟词僻义表》与《高频同义替换对照表》" }
+            ]
+          },
+          {
+            id: "e4",
+            subject: "eng",
+            badge: "英语 · 阶段四",
+            title: "二刷归类 + 小三门错峰 + 写作活框架搭建期",
+            time: "2027.09 — 2027.10",
+            hours: "2 — 2.5 小时/天（固定下午 14:00 后练习）",
+            why: "从“读懂文章”迈向“全卷拿分”，错峰切入小三门与写作，并用小众活框架应对近年强反模板趋势。",
+            tasks: [
+              { id: "e4_t1", text: "阅读二刷：严禁“记住答案式假二刷”，将 2011–2022 错题按题型横向归类，专纠同类顽固错因" },
+              { id: "e4_t2", text: "9月初开新题型：听刘琦方法课，按题型分类刷 2010–2022 真题（不混刷）" },
+              { id: "e4_t3", text: isEng1
+                ? "9月中开翻译（英一10分）：听唐静拆分组合法，2–3天练一篇，练习绝不查词典，重主干采分"
+                : "9月中开翻译（英二15分高性价比）：听唐静方法课，2–3天练一篇，绝不查词典练上下文顺畅意译" },
+              { id: "e4_t4", text: "9月底开完形：先裸做 2–3 篇 2013 年后真题自测，≥5分直接刷题保持，<4分再补宋逸轩/易熙人技巧课" },
+              { id: "e4_t5", text: "10月初开写作（买28新版书）：小作文跟石雷鹏前5–6节，大作文跟潘赟《写作九宫格》（六级500+配王江涛语料），10月下旬改造成三层不撞车活框架" }
+            ],
+            goals: [
+              { id: "e4_g1", text: isEng1
+                ? "小三门定型：新题型稳 6–8/10、翻译稳 5–6/10、完形稳 5–6/10"
+                : "小三门定型：新题型稳 6–8/10、翻译稳 10–12/15、完形稳 5–6/10" },
+              { id: "e4_g2", text: "产出大小作文活框架 1.0 版，亲手落纸写完 ≥2篇小作文 + ≥2篇大作文并让 AI 批改纠错" }
+            ]
+          },
+          {
+            id: "e5",
+            subject: "eng",
+            badge: "英语 · 阶段五",
+            title: "全真模考与考前收口期（雪藏近5年真题变现）",
+            time: "2027.11 — 2027.12 考前",
+            hours: "2 小时/天（12月压至 1.5 小时让位政治与专业课）",
+            why: "不碰逻辑失真的机构模拟卷，专注考场 180 分钟稳定性、作文闭眼套写与状态保温。",
+            tasks: [
+              { id: "e5_t1", text: isEng1
+                ? "11月上：个人框架套写历年真题（图画 + 单/双图表 + 多指令小作文）；阅读三刷只刷薄弱篇"
+                : "11月上：个人框架套写历年真题（动/静态图表 + 职场情境小作文）；阅读三刷只刷薄弱篇" },
+              { id: "e5_t2", text: "11月中–12月上：每周下午 14:00–17:00 用雪藏的 2023–2027 近5年纯真题卷+答题卡限时全真模考（翻译作文全手写）" },
+              { id: "e5_t3", text: "12月中下旬只做三件事：翻错题本同义替换库 + 每天脱稿默写/套写1篇作文框架 + 每日20分钟APP背词保温" }
+            ],
+            goals: [
+              { id: "e5_g1", text: "完成 2023–2027 年 5 套全真模考，能在 170 分钟内稳妥收卷涂卡，估分留出 5 分安全冗余" },
+              { id: "e5_g2", text: isEng1
+                ? "大小作文合计 45 分钟内工整写完，大作文精准控字 180–210 词、小作文 100–120 词，零低级语法错误"
+                : "大小作文合计 45 分钟内工整写完，大作文精准控字 160–180 词、小作文 100–120 词，零低级语法错误" },
+              { id: "e5_g3", text: "产出 1 页《英语考场执行清单》（作答顺序 + 各模块止损线 + 高频失误红线）" }
+            ]
+          }
+        ];
+
+        const polStages = [
+          {
+            id: "p1",
+            subject: "pol",
+            badge: "政治 · 阶段一",
+            title: "零投入战略留白期（严禁提前囤书）",
+            time: "2026.12 — 2027.06",
+            hours: "0 小时/天",
+            why: "2027年恰逢建军百年、香港回归30周年等重大节点，9月新大纲变动大；上半年全力把数学、英语和电气专业课一轮打牢。",
+            tasks: [
+              { id: "p1_t1", text: "一本政治书都不买，绝不下单“28考研预售全家桶”（防旧版过时与12月底拖发肖四）" },
+              { id: "p1_t2", text: "2027年5–7月准备启动前，再按现货下单第1批基础书" }
+            ],
+            goals: [
+              { id: "p1_g1", text: "守住战线不拉长，将上半年 100% 黄金时间留给数学、英语与专业课" }
+            ]
+          },
+          {
+            id: "p2",
+            subject: "pol",
+            badge: "政治 · 阶段二",
+            title: "暑期轻量入门期（听课懂原理 + 纸质一刷扫盲）",
+            time: "2027.07 — 2027.08",
+            hours: "约 1 小时/天（晚间当主科调剂）",
+            why: "工科生对马原哲学和政治经济学相对陌生，借徐涛强化班无痛入门，并用纸质题库扫清 90% 基础细碎考点。",
+            tasks: [
+              { id: "p2_t1", text: polMode === "polB"
+                ? "每晚听徐涛强化班 +《核心考案》（只读不背），学完一节立刻刷同步《徐涛通关优题库》（零摩擦体验）"
+                : "每晚听徐涛强化班 +《核心考案》（只读不背，纯自学派可换《精讲精练》），配页码对照表纸质一刷《肖1000题》" },
+              { id: "p2_t2", text: "纸质一刷时用笔圈出多选题“偷换概念、限定词陷阱”，绝不直接背解析" }
+            ],
+            goals: [
+              { id: "p2_g1", text: "听完马原、史纲、毛中特、习思想、思修五大板块强化课，打通马原逻辑" },
+              { id: "p2_g2", text: "完成基础选择题库完整一刷，标记出所有概念盲区与错因" }
+            ]
+          },
+          {
+            id: "p3",
+            subject: "pol",
+            badge: "政治 · 阶段三",
+            title: "新大纲浓缩与多选题攻坚期",
+            time: "2027.09 — 2027.10",
+            hours: "1.5 — 2 小时/天",
+            why: "等 9 月中下旬新大纲出炉后，把厚讲义压缩成便携背诵手册，专攻拉分最狠的 34 分多选题。",
+            tasks: [
+              { id: "p3_t1", text: polMode === "polB"
+                ? "9月底–10月中买最新版徐涛《冲刺背诵笔记》（或肖秀荣背诵手册），开始每日滚动熟读"
+                : "9月底–10月中买最新版腿姐《冲刺背诵手册》并跟腿姐技巧班，专项打磨多选题“逐项辨错”能力" },
+              { id: "p3_t2", text: "用刷题小程序（如苍盾等，拼团几元）二刷《1000题》错题 + 刷近5年真题选择题（跳过过时时政）" },
+              ...(polMode === "polC" ? [{ id: "p3_t3", text: "【方案C极旱区加厚】增刷腿姐《30天70分刷题计划》、近10年真题选择题与《徐涛客观题10套卷》" }] : [])
+            ],
+            goals: [
+              { id: "p3_g1", text: "吃透 2027 新大纲变动点，背诵手册高频选择题考点过完 1–2 遍" },
+              { id: "p3_g2", text: "摸清官方多选题设坑套路，二刷错题率大幅下降" }
+            ]
+          },
+          {
+            id: "p4",
+            subject: "pol",
+            badge: "政治 · 阶段四",
+            title: "模拟卷刷选与年度时政扫盲期",
+            time: "2027.11",
+            hours: "2 — 2.5 小时/天",
+            why: "11月是选择题从 30 分冲到 40+ 分的关键期，先纸质吃透《肖八》，再用小程序碎片横扫各家名师卷拓宽题感。",
+            tasks: [
+              { id: "p4_t1", text: "纸质全真演练《肖八》：重点吃透全部 8 套选择题（每道错题回溯讲义标红），大题主看马原如何找原理" },
+              { id: "p4_t2", text: polMode === "polC"
+                ? "精读肖秀荣《形势与政策》单册 + 苏一《时政七页纸》，吃透 13 分时政与当代；11月底增配《徐涛3套卷》提前启动背大题"
+                : "打印苏一《时政七页纸》（或看肖秀荣《形势与政策》），快速扫清当年国内外重大会议与热点" },
+              { id: "p4_t3", text: "利用吃饭排队/睡前 15 分钟在小程序上只刷腿四、徐10、米六、余六等名师卷选择题（绝不买齐纸质卷）" }
+            ],
+            goals: [
+              { id: "p4_g1", text: polMode === "polC"
+                ? "选择题稳定冲刺 42 分以上（极旱区 75+ 生命线），彻底扫清时政盲区"
+                : "《肖八》及主流模拟卷选择题稳定在 35–40+ 分，马原大题找原理准确率高" }
+            ]
+          },
+          {
+            id: "p5",
+            subject: "pol",
+            badge: "政治 · 阶段五",
+            title: "终极押题大题背诵与反押题兜底期",
+            time: "2027.12 — 考前",
+            hours: "3 — 4 小时/天（英语让渡出时间）",
+            why: "12月死磕《肖四》全做全背，同时配备极简万能模板防止近年“反押题”冷门材料导致考场发懵。",
+            tasks: [
+              { id: "p5_t1", text: "《肖四》现货到手后全做全背：选择题吃透查漏，20道分析题（尤其前两套核心题）滚瓜烂熟" },
+              { id: "p5_t2", text: "花半天打印并熟悉曲艺极简万能模板（每科1–2页），建立反押题考场兜底话术" },
+              { id: "p5_t3", text: "考前一周滚动复盘《肖八》《肖四》错题与背诵手册高频易混词，保持选择题题感" }
+            ],
+            goals: [
+              { id: "p5_g1", text: "《肖四》核心大题脱稿默出关键词与逻辑层次，遇到偏题能用万能模板结合材料稳拿基础分" },
+              { id: "p5_g2", text: "完成 1 次上午 8:30–11:30 全真计时模拟，把控 45 分钟选择 + 120 分钟大题节奏" }
+            ]
+          }
+        ];
+
+        return [...mathStages, ...engStages, ...polStages];
+      }
+
+      // Teachers Data
+      function getTeachersData() {
+        const isMath2 = state.math === "math2";
+        const isEng1 = state.eng === "eng1";
+        return [
+          // Math
+          { subject: "math", stage: "基础（26.12–27.06）", module: "高数 / 线代", primary: "张宇（已买《基础30讲》）", alt: "高数计算弱补杨超《三大计算》", note: "概念挖得深、起步高度够；跳过超实数/脱帽法等偏纲炫技，听完 1–2 天内必须独立算透例题课后题。" },
+          { subject: "math", stage: "强化（27.07–08）", module: "高等数学", primary: "武忠祥（《高数辅导讲义》）", alt: "张宇《高数18讲》（纯蓝衔接）", note: "最推荐“蓝红混搭”：武忠祥题型归类极严谨、一题多解收束拿分体系；数一线面积分可补张宇、级数可补方浩。" },
+          { subject: "math", stage: "强化（27.07–08）", module: "线性代数", primary: "姜晓千 或 李永乐", alt: "B站 没咋了 / 凯哥（二次型）", note: "线代模块化强，单科择优效率最高。姜晓千题型闭合提速快，李永乐串联最稳；章节割裂找“没咋了”打通。" },
+          ...(isMath2 ? [] : [{ subject: "math", stage: "强化（27.07–08）", module: "概率论（数一/三）", primary: "方浩（《概率论就这点事》）", alt: "余丙森（求稳拿中档分）", note: "不建议跟张宇《概率9讲》（偏统计学专业课风格、性价比低）；方浩化繁为简、例题质量极高。" }]),
+          { subject: "math", stage: "习题/真题/冲刺", module: "B站定点切片（戒长课）", primary: "没咋了(880) / 心一学长(660)", alt: "武忠祥17堂课 / 凯哥 / 夜雨 / 阿赞学长(超越卷)", note: "9月后绝不跟任何完整冲刺班！只按题号或薄弱专题搜 B 站短视频切片，看懂即关。" },
+          // English
+          { subject: "eng", stage: "全程", module: "背单词", primary: "不听全套词汇课！", alt: "纸质书 + 墨墨/扇贝 + AI词根助记", note: "工科生时间宝贵，听几十小时单词课属低效被动输入；顽固词直接让 AI 给词根或联想助记。" },
+          { subject: "eng", stage: "筑基（26.12–27.04）", module: "语法与长难句", primary: "未过四级：刘晓艳 或 田静", alt: "六级500+：只跟田静“每日一句”", note: "刘晓艳通俗幽默破冰快，田静逐层拆解学院派；过四级只挑从句/后置修饰等薄弱章节跳听，4月底务必收口。" },
+          { subject: "eng", stage: "入门/攻坚（5–8月）", module: "阅读理解（40分）", primary: "唐迟（方法课/《阅读的逻辑》）", alt: "颉斌斌（基础弱、读不顺首选）", note: "读懂大意但老选错跟唐迟抠逻辑；词汇长难句偏弱跟颉斌斌。只花1–2周听方法，核心靠自己精读复盘。" },
+          { subject: "eng", stage: "强化（9月错峰）", module: "小三门（新/翻/完）", primary: "新题型：刘琦 ｜ 翻译：唐静", alt: "完形(<4分再听)：宋逸轩 / 易熙人", note: isEng1 ? "新题型按题型分类练；英一翻译10分重主干拆分；完形先裸做2013年后真题自测再决定听不听。" : "新题型按题型分类练；英二翻译占15分性价比极高必跟唐静；完形先自测再定。" },
+          { subject: "eng", stage: "强化（10月起）", module: "写作（小+大）", primary: "小作文：石雷鹏（前5–6节）｜ 大作文：潘赟（九宫格）", alt: "六级500+拔高语料：王江涛", note: "严防直接照搬原句被反模板压分！听完必须改造成个人专属的小众三层活框架。" },
+          // Politics
+          { subject: "pol", stage: "暑期（27.07–08）", module: "基础强化（五大模块）", primary: "徐涛（强化班 +《核心考案》）", alt: "文科极强可纯自学全肖秀荣线（不听课）", note: "工科生破冰马原哲学与政经首选徐涛，生动好懂，每晚1小时当调剂最易坚持。" },
+          { subject: "pol", stage: "强化（27.10）", module: "多选技巧与带背", primary: "腿姐（技巧班 +《冲刺背诵手册》）", alt: "方案B省事派续跟徐涛《背诵笔记》", note: "专治近年多选题设坑隐蔽、漏选错选，搭配小程序二刷1000题错题提分极快。" },
+          { subject: "pol", stage: "冲刺（27.11–12）", module: "时政与终极押题", primary: "肖秀荣（肖八+肖四）+ 苏一（时政七页纸）", alt: "防反押题兜底：曲艺极简模板 / 极旱区加徐涛3套卷", note: "11月纸质吃透肖八选择题+小程序横扫各家卷；12月死背肖四并配曲艺几页纸模板防冷门偏题。" }
+        ];
+      }
+
+      // Batched Shopping List Data
+      function getBooksData() {
+        const isMath2 = state.math === "math2";
+        const isEng1 = state.eng === "eng1";
+        const polMode = state.pol;
+
+        return [
+          // Batch 1: Now (2026.12)
+          { id: "b_m0", batch: "第 1 批 · 现在（2026.12）", subject: "math", name: "张宇《基础30讲》（已购）", price: "已持有", desc: "高数/线代基础主力教材+习题，注意跳过偏纲技巧；若前期计算错误率>30%再补杨超《三大计算》。", required: true },
+          { id: "b_e1", batch: "第 1 批 · 现在（2026.12）", subject: "eng", name: "词汇书三选一：《考研词汇闪过》/《红宝书》/《2028恋练有词》", price: "约 40–65 元", desc: "英一/二通用。工科时间紧首选《闪过》（2278核心词）；怕漏词选《红宝书》；喜词群平铺选《恋练有词》。另配墨墨或扇贝APP。", required: true },
+          { id: "b_e2", batch: "第 1 批 · 现在（2026.12）", subject: "eng", name: "衡水体考研英语练字帖", price: "约 10 元", desc: "英一/二通用。阅卷大作文平均仅15秒，每天练10分钟是全卷性价比最高的卷面保底投资。", required: true },
+          { id: "b_e3", batch: "第 1 批 · 现在（2026.12）", subject: "eng", name: "【仅零基础可选】刘晓艳《不就是语法和长难句吗？》", price: "约 70 元", desc: "过四级不买！未过四级且真题买《考研真相》零基础版也不用单买（书内自带语法册）。", required: false },
+
+          // Batch 2: 2027 Spring
+          { id: "b_e4", batch: "第 2 批 · 定好英一/二后（2027年春）", subject: "eng", name: isEng1 ? "英语一真题解析：《张剑黄皮书》或《考研真相》(28新版)" : "英语二真题解析：《张剑黄皮书》或《考研真相·原圣经》(28新版)", price: "约 80–120 元", desc: "基础弱选《考研真相》逐词逐句图解；过四六级选正版《黄皮书》（防二手盗版错漏）。28新版含2027最新卷。", required: true },
+          { id: "b_e5", batch: "第 2 批 · 定好英一/二后（2027年春）", subject: "eng", name: "考场排版 20 年纯真题卷（天晖卓创/智泓）", price: "约 16–20 元", desc: "16K左文右题+答题卡，专供刷题、拍照给AI纠错与11月模考，不画花厚解析书。", required: true },
+
+          // Batch 3: 2027.05 - 07
+          { id: "b_m1", batch: "第 3 批 · 2027年5–7月（现货）", subject: "math", name: "武忠祥《高数辅导讲义》+ 姜晓千/李永乐线代讲义" + (isMath2 ? "" : " + 方浩概率讲义"), price: "约 90–140 元", desc: "2028新版强化讲义，蓝红混搭收束题型体系。" + (isMath2 ? "（数二无需购买概率论讲义）" : ""), required: true },
+          { id: "b_m2", batch: "第 3 批 · 2027年5–7月（现货）", subject: "math", name: "2028版李林《880题》+ 李永乐《660题》高数分册", price: "约 80–100 元", desc: "《880》为强化必刷底线；《660》只刷高数选填死抠概念陷阱（线代概率分册跳过省时）。", required: true },
+          { id: "b_p1", batch: "第 3 批 · 2027年5–7月（现货）", subject: "pol", name: "徐涛《核心考案》（或纯自学选肖秀荣《精讲精练》）", price: "约 35–45 元", desc: "二选一绝不重复买！当“字典”听课查漏，只读不背。", required: true },
+          { id: "b_p2", batch: "第 3 批 · 2027年5–7月（现货）", subject: "pol", name: polMode === "polB" ? "徐涛《通关优题库》（同步配套）" : "肖秀荣《命题人1000题》（纸质一刷）", price: "约 40–50 元", desc: polMode === "polB" ? "与徐涛强化课章节完全对齐，自带真题册与同步小程序。" : "全网基础扫盲底线题库，一刷必须纸质圈画错因。", required: true },
+
+          // Batch 4: 2027.09 - 10
+          { id: "b_m3", batch: "第 4 批 · 2027年9–10月（新大纲/28新版）", subject: "math", name: "2028版李艳芳《历年真题解析及复习思路》", price: "约 50–70 元", desc: "公认解析天花板（一题多解透彻），下单前核对数一/二常规版年份跨度，含2027最新真题。", required: true },
+          { id: "b_e6", batch: "第 4 批 · 2027年9–10月（新大纲/28新版）", subject: "eng", name: "2028新版写作书单选：潘赟《写作九宫格》/ 石雷鹏《30个功能句》/ 王江涛《高分写作》", price: "约 35–45 元", desc: "严禁提前买27旧版！必须等28新版收录2027双图表与反模板趋势后再下单。", required: true },
+          { id: "b_e7", batch: "第 4 批 · 2027年9–10月（按需急救）", subject: "eng", name: isEng1 ? "【按需】唐迟《阅读的逻辑》/《英一熟词僻义速记》" : "【按需】唐静《拆分与组合翻译法》(英二15分高收益) / 唐迟《阅读的逻辑》", price: "约 23–45 元", desc: "刷真题暴露明确短板再单买，不提前囤。", required: false },
+          { id: "b_p3", batch: "第 4 批 · 2027年9–10月（新大纲/28新版）", subject: "pol", name: polMode === "polB" ? "徐涛《冲刺背诵笔记》（或肖秀荣背诵手册）" : "腿姐《冲刺背诵手册》+ 近5年真题选择题", price: "约 25–40 元", desc: "必须等2027年9月新大纲出炉买最新版！把厚讲义浓缩成便携书。", required: true },
+          ...(polMode === "polC" ? [{ id: "b_p3c", batch: "第 4 批 · 2027年9–10月（极旱区加厚）", subject: "pol", name: "腿姐《30天70分刷题计划》+《徐涛客观题10套卷》+ 肖《形势与政策》", price: "约 70–90 元", desc: "方案C专属加厚：拉满多选题辨错深度，填补肖八上市前空窗期。", required: true }] : []),
+
+          // Batch 5: 2027.11 - 12
+          { id: "b_m4", batch: "第 5 批 · 2027年11–12月（冲刺现货）", subject: "math", name: "李林《6+4套卷》+ 合工大《超越》套卷（稳心态选余丙森5套）", price: "约 60–90 元", desc: "李林贴真题稳流程，合工大务必认准“超越”（避开错漏多的共创）；慎拿李艳芳3套卷3小时限时模考防崩心态。", required: true },
+          { id: "b_p4", batch: "第 5 批 · 2027年11–12月（冲刺现货）", subject: "pol", name: "《肖八》+《肖四》+ 刷题小程序（苍盾等）+ 苏一《时政七页纸》+ 曲艺模板", price: "约 60–80 元", desc: "肖八主刷选择+看马原大题；肖四全做全背；小程序碎片刷腿四/徐10/米六选择题；曲艺几页纸防反押题兜底。" + (polMode === "polC" ? "（方案C 11月底增买《徐涛3套卷》提前背大题）" : ""), required: true }
+        ];
+      }
+
+      // Compute Progress
+      function getAllCheckableIds() {
+        const stages = getStagesData();
+        const ids = { all: [], math: [], eng: [], pol: [] };
+        stages.forEach(st => {
+          st.tasks.forEach(t => { ids.all.push(t.id); ids[st.subject].push(t.id); });
+          st.goals.forEach(g => { ids.all.push(g.id); ids[st.subject].push(g.id); });
+        });
+        return ids;
+      }
+
+      function updateProgressUI() {
+        const ids = getAllCheckableIds();
+        const countDone = (arr) => arr.filter(id => !!state.checked[id]).length;
+
+        const allTotal = ids.all.length || 1;
+        const allDone = countDone(ids.all);
+        const allPct = Math.round((allDone / allTotal) * 100);
+
+        document.getElementById("globalProgressText").textContent = `${allPct}% (${allDone}/${ids.all.length})`;
+        document.getElementById("globalProgressBar").style.width = `${allPct}%`;
+
+        const mPct = ids.math.length ? Math.round((countDone(ids.math) / ids.math.length) * 100) : 0;
+        const ePct = ids.eng.length ? Math.round((countDone(ids.eng) / ids.eng.length) * 100) : 0;
+        const pPct = ids.pol.length ? Math.round((countDone(ids.pol) / ids.pol.length) * 100) : 0;
+
+        document.getElementById("statMathPct").textContent = `${mPct}%`;
+        document.getElementById("statEngPct").textContent = `${ePct}%`;
+        document.getElementById("statPolPct").textContent = `${pPct}%`;
+      }
+
+      // Render Track Buttons & Banner
+      function renderTrackControls() {
+        document.querySelectorAll(".track-btn").forEach(btn => {
+          const t = btn.dataset.track;
+          const v = btn.dataset.val;
+          const active = state[t] === v;
+          btn.className = `track-btn px-2.5 py-1 text-xs font-medium rounded-lg transition ${
+            active
+              ? (t === "math" ? "bg-indigo-600 text-white shadow-xs" : t === "eng" ? "bg-emerald-600 text-white shadow-xs" : "bg-amber-600 text-white shadow-xs")
+              : "text-slate-600 hover:bg-white hover:text-slate-900"
+          }`;
+        });
+
+        const mathMap = { math1: "数学一（高数60%/线代20%/概率20%）", math2: "数学二（高数80%/线代20% · 免考概率）", math3: "数学三（微积分60%/线代20%/概率20%）" };
+        const engMap = { eng1: "英语一（201 · 翻译10分/大作文20分）", eng2: "英语二（204 · 翻译15分/大作文15分）" };
+        const polMap = { polA: "政治方案A（徐强+腿背+肖押 · 目标70–75分）", polB: "政治方案B（零摩擦省时 · 目标60–65分）", polC: "政治方案C（极旱区加厚 · 目标75–80分）" };
+
+        document.getElementById("bannerTitle").textContent = `${mathMap[state.math]}  ×  ${engMap[state.eng]}`;
+        document.getElementById("bannerDesc").textContent = `当前政治策略：${polMap[state.pol]}。切换顶部按钮可实时联动全站阶段任务、试卷重点高亮与分批书单。`;
+      }
+
+      // Render Gantt Chart
+      function renderGantt() {
+        const isMath2 = state.math === "math2";
+        const rows = [
+          {
+            label: "数学",
+            color: "text-indigo-700",
+            blocks: [
+              { colStart: 2, colSpan: 7, bg: "bg-indigo-500", text: "基础奠基（张宇30讲" + (isMath2 ? "·免概率" : "·高数→线代→概率") + "）", detail: "【数学阶段一｜2026.12–2027.06】每日 2–3.5h（5–6月期末周保底30–60min）。单线推进《基础30讲》+课后题独立算透，产出《公式大盘点1.0》并在6月底做1套真题试水。" },
+              { colStart: 9, colSpan: 2, bg: "bg-indigo-700", text: "暑期强化(4–5h)", detail: "【数学阶段二｜2027.07–08】锁定上午 8:30–11:30！转武忠祥高数+姜晓千线代" + (isMath2 ? "" : "+方浩概率") + "，刷透《880》+《660》高数选填，产出《公式大盘点2.0》与三层归因错题本。" },
+              { colStart: 11, colSpan: 2, bg: "bg-indigo-600", text: "真题实战(15–20年)", detail: "【数学阶段三｜2027.09–10】上午 8:30–11:30 限时3h刷李艳芳真题，固化选填60–80min/大题100min+纪律，产出《做题步骤、技巧思路》。" },
+              { colStart: 13, colSpan: 2, bg: "bg-indigo-800", text: "模考收口", detail: "【数学阶段四｜2027.11–12】隔天一套李林6+4 + 合工大超越（避开共创），12月中下停新怪题，回归错题本与考场执行清单。" }
+            ]
+          },
+          {
+            label: "英语",
+            color: "text-emerald-700",
+            blocks: [
+              { colStart: 2, colSpan: 4, bg: "bg-emerald-500", text: "筑基（核心词+长难句+练字）", detail: "【英语阶段一｜2026.12–2027.03】每日 1.5–2h。不听词汇课，纸质核心词一轮+按四六级分流语法+每日10分钟衡水体练字。" },
+              { colStart: 6, colSpan: 3, bg: "bg-emerald-600", text: "方法课+老真题", detail: "【英语阶段二｜2027.04–06】每日 1.5–2h（期末周40min保底）。4月底语法收口，听唐迟/颉斌斌阅读方法课，刷2006–2010老真题20篇。" },
+              { colStart: 9, colSpan: 2, bg: "bg-emerald-700", text: "核心真题一刷", detail: "【英语阶段三｜2027.07–08】每日 2–2.5h。四步精读闭环刷2011–2022真题（单篇≤1.5h，不做全文手译），沉淀熟词僻义与同义替换表。" },
+              { colStart: 11, colSpan: 2, bg: "bg-teal-600", text: "二刷+小三门+写作", detail: "【英语阶段四｜2027.09–10】固定下午14:00后。阅读按题型横向二刷；9月错峰开刘琦新题型/唐静翻译/完形；10月石雷鹏+潘赟搭三层活框架。" },
+              { colStart: 13, colSpan: 2, bg: "bg-emerald-800", text: "近5年模考", detail: "【英语阶段五｜2027.11–12】每周下午14:00–17:00用雪藏2023–2027真题全真模考，12月压至1.5h保温让位政治大题。" }
+            ]
+          },
+          {
+            label: "政治",
+            color: "text-amber-700",
+            blocks: [
+              { colStart: 2, colSpan: 7, bg: "bg-slate-200 !text-slate-500", text: "零投入战略留白期（绝不提前囤预售书）", detail: "【政治阶段一｜2026.12–2027.06】0小时投入！2027年9月新大纲变动大，上半年全力保数学、英语与电气专业课一轮。" },
+              { colStart: 9, colSpan: 2, bg: "bg-amber-500", text: "暑期入门(1h)", detail: "【政治阶段二｜2027.07–08】每晚1h当调剂：听徐涛强化班+《核心考案》+纸质一刷《肖1000题》（或优题库），只读不背。" },
+              { colStart: 11, colSpan: 2, bg: "bg-amber-600", text: "新大纲+多选", detail: "【政治阶段三｜2027.09–10】每日1.5–2h。买新版腿姐/徐涛背诵手册，小程序二刷1000题错题+真题选择题，专攻34分多选题。" },
+              { colStart: 13, colSpan: 1, bg: "bg-orange-500", text: "肖八/时政", detail: "【政治阶段四｜2027.11】每日2–2.5h。纸质吃透《肖八》选择题+苏一时政七页纸+小程序碎片刷各家名师卷选择题。" },
+              { colStart: 14, colSpan: 1, bg: "bg-rose-600", text: "肖四背诵", detail: "【政治阶段五｜2027.12】每日3–4h。《肖四》全做全背+曲艺极简万能模板防反押题兜底。" }
+            ]
+          }
+        ];
+
+        const container = document.getElementById("ganttContainer");
+        container.innerHTML = "";
+        rows.forEach((row, rIdx) => {
+          const rowEl = document.createElement("div");
+          rowEl.className = "grid gap-1 items-center";
+          rowEl.style.gridTemplateColumns = "96px repeat(13, minmax(0, 1fr))";
+
+          const labelEl = document.createElement("div");
+          labelEl.className = `px-2 py-2 text-xs font-bold ${row.color}`;
+          labelEl.textContent = row.label;
+          rowEl.appendChild(labelEl);
+
+          row.blocks.forEach((blk, bIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.style.gridColumn = `${blk.colStart} / span ${blk.colSpan}`;
+            btn.className = `gantt-cell ${blk.bg} text-white text-[11px] font-medium px-2 py-2 rounded-lg text-left truncate cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-900`;
+            btn.textContent = blk.text;
+            btn.addEventListener("click", () => {
+              const box = document.getElementById("ganttDetailBox");
+              box.innerHTML = `<div class="font-bold text-slate-900 text-xs sm:text-sm">${row.label} · ${blk.text}</div><p class="text-xs text-slate-700 mt-1 leading-relaxed">${blk.detail}</p>`;
+            });
+            rowEl.appendChild(btn);
+
+            if (rIdx === 0 && bIdx === 1) {
+              const box = document.getElementById("ganttDetailBox");
+              box.innerHTML = `<div class="font-bold text-slate-900 text-xs sm:text-sm">${row.label} · ${blk.text}</div><p class="text-xs text-slate-700 mt-1 leading-relaxed">${blk.detail}</p>`;
+            }
+          });
+
+          container.appendChild(rowEl);
+        });
+      }
+
+      // Render Hours Chart (Overview)
+      function renderHoursChart() {
+        const canvas = document.getElementById("hoursChart");
+        if (!canvas) return;
+        if (hoursChartInstance) {
+          hoursChartInstance.destroy();
+        }
+        const labels = ["26.12", "27.01", "02", "03", "04", "05末", "06末", "07暑", "08暑", "09", "10", "11", "12"];
+        const mathHrs = [2.5, 3.0, 3.0, 3.0, 3.0, 1.0, 1.0, 4.5, 4.5, 4.0, 4.0, 3.5, 3.0];
+        const engHrs  = [1.5, 1.8, 1.8, 1.8, 1.8, 0.8, 0.8, 2.2, 2.2, 2.2, 2.2, 2.0, 1.5];
+        const polHrs  = [0,   0,   0,   0,   0,   0,   0,   1.0, 1.0, 1.5, 2.0, 2.5, 3.5];
+
+        hoursChartInstance = new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              { label: "数学 (h/天)", data: mathHrs, backgroundColor: "#4f46e5", borderRadius: 4 },
+              { label: "英语 (h/天)", data: engHrs,  backgroundColor: "#10b981", borderRadius: 4 },
+              { label: "政治 (h/天)", data: polHrs,  backgroundColor: "#f59e0b", borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, max: 9, title: { display: true, text: "小时 / 天" } }
+            },
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      // Render Exam Charts
+      function renderExamCharts() {
+        const mCanvas = document.getElementById("mathScopeChart");
+        if (mCanvas) {
+          if (mathScopeChartInstance) mathScopeChartInstance.destroy();
+          mathScopeChartInstance = new Chart(mCanvas, {
+            type: "bar",
+            data: {
+              labels: ["数学一 (301)", "数学二 (302)", "数学三 (303)"],
+              datasets: [
+                { label: "高等数学/微积分", data: [60, 80, 60], backgroundColor: "#4f46e5", borderRadius: 4 },
+                { label: "线性代数", data: [20, 20, 20], backgroundColor: "#06b6d4", borderRadius: 4 },
+                { label: "概率论与数理统计", data: [20, 0, 20], backgroundColor: "#f59e0b", borderRadius: 4 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, grid: { display: false } },
+                y: { stacked: true, max: 100, ticks: { callback: v => v + "%" } }
+              },
+              plugins: {
+                legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } }
+              }
+            }
+          });
+        }
+
+        const pCanvas = document.getElementById("politicsScopeChart");
+        if (pCanvas) {
+          if (politicsScopeChartInstance) politicsScopeChartInstance.destroy();
+          politicsScopeChartInstance = new Chart(pCanvas, {
+            type: "doughnut",
+            data: {
+              labels: ["马原 22%", "习思想 22%", "史纲 15%", "思修法基 15%", "毛中特 13%", "时政与当代 13%"],
+              datasets: [{
+                data: [22, 22, 15, 15, 13, 13],
+                backgroundColor: ["#4f46e5", "#dc2626", "#f59e0b", "#10b981", "#0284c7", "#8b5cf6"],
+                borderWidth: 2,
+                borderColor: "#ffffff"
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: "58%",
+              plugins: {
+                legend: { position: "right", labels: { boxWidth: 11, font: { size: 11 } } }
+              }
+            }
+          });
+        }
+
+        // Highlight active columns in exam tables
+        ["math1", "math2", "math3"].forEach(m => {
+          const isAct = state.math === m;
+          const th = document.getElementById(`th-${m}`);
+          if (th) th.className = isAct ? "p-2.5 font-bold bg-indigo-100 text-indigo-900" : "p-2.5 font-semibold";
+          for (let i = 1; i <= 5; i++) {
+            const td = document.getElementById(`td-${m}-${i}`);
+            if (td) td.className = isAct ? "p-2.5 bg-indigo-50/60 font-medium text-slate-900" : "p-2.5";
+          }
+        });
+        ["eng1", "eng2"].forEach(e => {
+          const isAct = state.eng === e;
+          const th = document.getElementById(`th-${e}`);
+          if (th) th.className = isAct ? "p-2.5 font-bold bg-emerald-100 text-emerald-900" : "p-2.5 font-semibold";
+          for (let i = 1; i <= 5; i++) {
+            const td = document.getElementById(`td-${e}-${i}`);
+            if (td) td.className = isAct ? "p-2.5 bg-emerald-50/60 font-medium text-slate-900" : "p-2.5";
+          }
+        });
+      }
+
+      // Render Stages View
+      function renderStagesView() {
+        document.querySelectorAll(".subj-filter-btn").forEach(btn => {
+          const active = btn.dataset.subjFilter === state.subjFilter;
+          btn.className = `subj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border ${
+            active ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+          }`;
+        });
+
+        const toggleBtn = document.getElementById("btnToggleUnchecked");
+        if (toggleBtn) {
+          toggleBtn.className = state.onlyUnchecked
+            ? "px-3 py-1.5 rounded-lg border border-indigo-600 bg-indigo-50 text-indigo-700 font-semibold transition"
+            : "px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium transition";
+          toggleBtn.textContent = state.onlyUnchecked ? "显示全部条目" : "仅看未完成";
+        }
+
+        const stages = getStagesData().filter(st => state.subjFilter === "all" || st.subject === state.subjFilter);
+        const container = document.getElementById("stagesListContainer");
+        container.innerHTML = "";
+
+        const themeMap = {
+          math: { border: "border-l-indigo-600", badge: "bg-indigo-100 text-indigo-800", bar: "bg-indigo-600" },
+          eng:  { border: "border-l-emerald-600", badge: "bg-emerald-100 text-emerald-800", bar: "bg-emerald-600" },
+          pol:  { border: "border-l-amber-500", badge: "bg-amber-100 text-amber-800", bar: "bg-amber-500" }
+        };
+
+        stages.forEach(st => {
+          const allItems = [...st.tasks, ...st.goals];
+          const doneCount = allItems.filter(x => !!state.checked[x.id]).length;
+          const pct = allItems.length ? Math.round((doneCount / allItems.length) * 100) : 0;
+          const theme = themeMap[st.subject];
+
+          const visTasks = state.onlyUnchecked ? st.tasks.filter(x => !state.checked[x.id]) : st.tasks;
+          const visGoals = state.onlyUnchecked ? st.goals.filter(x => !state.checked[x.id]) : st.goals;
+
+          if (state.onlyUnchecked && visTasks.length === 0 && visGoals.length === 0) {
+            return;
+          }
+
+          const card = document.createElement("div");
+          card.className = `bg-white rounded-2xl border border-slate-200 border-l-4 ${theme.border} p-4 sm:p-5 shadow-sm space-y-4`;
+
+          card.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${theme.badge}">${st.badge}</span>
+                  <span class="text-xs font-semibold text-slate-600">${st.time}</span>
+                  <span class="text-xs text-slate-500">· ${st.hours}</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mt-1.5">${st.title}</h3>
+                <p class="text-xs text-slate-600 mt-1"><strong class="text-slate-800">核心目的：</strong>${st.why}</p>
+              </div>
+              <div class="sm:w-36 shrink-0">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-500">阶段进度</span>
+                  <span class="font-bold text-slate-800">${pct}%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="${theme.bar} h-2 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div class="space-y-2">
+                <div class="text-xs font-bold text-slate-800 uppercase tracking-wide">本阶段干什么事（执行动作）</div>
+                <div class="space-y-1.5" data-list="tasks"></div>
+              </div>
+              <div class="space-y-2 bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+                <div class="text-xs font-bold text-slate-800 uppercase tracking-wide">需要完成什么目标（硬性验收标准）</div>
+                <div class="space-y-1.5" data-list="goals"></div>
+              </div>
+            </div>
+          `;
+
+          const tasksBox = card.querySelector('[data-list="tasks"]');
+          visTasks.forEach(item => tasksBox.appendChild(createCheckItem(item)));
+          if (visTasks.length === 0) {
+            tasksBox.innerHTML = `<div class="text-xs text-emerald-600 font-medium">本阶段执行动作已全部完成！</div>`;
+          }
+
+          const goalsBox = card.querySelector('[data-list="goals"]');
+          visGoals.forEach(item => goalsBox.appendChild(createCheckItem(item)));
+          if (visGoals.length === 0) {
+            goalsBox.innerHTML = `<div class="text-xs text-emerald-600 font-medium">本阶段验收目标已全部达标！</div>`;
+          }
+
+          container.appendChild(card);
+        });
+
+        if (!container.children.length) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">当前筛选条件下所有任务与目标均已完成！</div>`;
+        }
+      }
+
+      function createCheckItem(item) {
+        const checked = !!state.checked[item.id];
+        const label = document.createElement("label");
+        label.className = "flex items-start gap-2.5 p-1.5 rounded-lg hover:bg-slate-100/70 cursor-pointer transition select-none";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = checked;
+        cb.className = "mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0";
+        cb.addEventListener("change", () => {
+          state.checked[item.id] = cb.checked;
+          saveState();
+          updateProgressUI();
+          renderStagesView();
+        });
+        const span = document.createElement("span");
+        span.className = `text-xs sm:text-sm leading-relaxed ${checked ? "check-done" : "text-slate-700"}`;
+        span.textContent = item.text;
+        label.appendChild(cb);
+        label.appendChild(span);
+        return label;
+      }
+
+      // Render Teachers & Books View
+      function renderTeachersBooksView() {
+        document.querySelectorAll(".tb-mode-btn").forEach(btn => {
+          const active = btn.dataset.tbMode === state.tbMode;
+          btn.className = `tb-mode-btn px-4 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            active ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+          }`;
+        });
+        document.querySelectorAll(".tb-subj-btn").forEach(btn => {
+          const active = btn.dataset.tbSubj === state.tbSubj;
+          btn.className = `tb-subj-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+            active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+          }`;
+        });
+
+        const container = document.getElementById("teachersBooksContainer");
+        container.innerHTML = "";
+
+        const subjMeta = {
+          math: { name: "数学", cls: "bg-indigo-100 text-indigo-800" },
+          eng:  { name: "英语", cls: "bg-emerald-100 text-emerald-800" },
+          pol:  { name: "政治", cls: "bg-amber-100 text-amber-800" }
+        };
+
+        if (state.tbMode === "teachers") {
+          const rows = getTeachersData().filter(r => state.tbSubj === "all" || r.subject === state.tbSubj);
+          const wrap = document.createElement("div");
+          wrap.className = "bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden";
+          wrap.innerHTML = `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <th class="p-3 font-semibold">科目</th>
+                    <th class="p-3 font-semibold">阶段</th>
+                    <th class="p-3 font-semibold">模块</th>
+                    <th class="p-3 font-semibold">首选名师 / 路线</th>
+                    <th class="p-3 font-semibold">备选 / 补强</th>
+                    <th class="p-3 font-semibold">跟课理由与避坑提醒</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  ${rows.map(r => `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="p-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${subjMeta[r.subject].cls}">${subjMeta[r.subject].name}</span></td>
+                      <td class="p-3 whitespace-nowrap font-medium text-slate-800">${r.stage}</td>
+                      <td class="p-3 whitespace-nowrap font-semibold text-slate-900">${r.module}</td>
+                      <td class="p-3 font-bold text-slate-900">${r.primary}</td>
+                      <td class="p-3 text-slate-600">${r.alt}</td>
+                      <td class="p-3 leading-relaxed">${r.note}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+          container.appendChild(wrap);
+        } else {
+          // Books Mode
+          const books = getBooksData().filter(b => state.tbSubj === "all" || b.subject === state.tbSubj);
+          const grouped = {};
+          books.forEach(b => {
+            if (!grouped[b.batch]) grouped[b.batch] = [];
+            grouped[b.batch].push(b);
+          });
+
+          Object.keys(grouped).forEach(batchName => {
+            const card = document.createElement("div");
+            card.className = "bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3";
+            card.innerHTML = `<h3 class="text-sm sm:text-base font-bold text-slate-900">${batchName}</h3><div class="space-y-2" data-book-list></div>`;
+            const listEl = card.querySelector("[data-book-list]");
+            grouped[batchName].forEach(b => {
+              const done = !!state.checked[b.id];
+              const row = document.createElement("label");
+              row.className = "flex items-start gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 cursor-pointer transition";
+              const cb = document.createElement("input");
+              cb.type = "checkbox";
+              cb.checked = done;
+              cb.className = "mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 shrink-0";
+              cb.addEventListener("change", () => {
+                state.checked[b.id] = cb.checked;
+                saveState();
+                renderTeachersBooksView();
+              });
+              const info = document.createElement("div");
+              info.className = "flex-1 min-w-0";
+              info.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${subjMeta[b.subject].cls}">${subjMeta[b.subject].name}</span>
+                  <span class="text-xs sm:text-sm font-bold ${done ? "check-done" : "text-slate-900"}">${b.name}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${b.price}</span>
+                  ${b.required ? '<span class="text-[11px] text-rose-600 font-semibold">必配</span>' : '<span class="text-[11px] text-slate-500">按需</span>'}
+                </div>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${b.desc}</p>
+              `;
+              row.appendChild(cb);
+              row.appendChild(info);
+              listEl.appendChild(row);
+            });
+            container.appendChild(card);
+          });
+
+          // Avoid Buying Box
+          const avoid = document.createElement("div");
+          avoid.className = "bg-rose-50 rounded-2xl border border-rose-200 p-4 sm:p-5 space-y-2";
+          avoid.innerHTML = `
+            <h3 class="text-sm font-bold text-rose-900">明确不用买的三科避雷清单（省钱又防焦虑）</h3>
+            <ul class="text-xs text-rose-800 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li><strong>数学：</strong>不买全套张宇全家桶（防跳步与风格冲突）；不买合工大“共创”（错漏多，认准“超越”）；125分以下默认跳过《李艳芳900题》；绝不把大学教材当考研书重抄重刷。</li>
+              <li><strong>英语：</strong>不买 200 元以上全彩大杂烩礼盒；不买真题手译本；不买机构英语模拟卷；不买社交平台“9.9元万能作文模板”（极易撞车压分）。</li>
+              <li><strong>政治：</strong>2026年底至2027上半年绝不买任何预售全家桶；不买官方厚版《大纲解析（红宝书）》；不同时买《精讲精练》+《核心考案》；不纸质买齐各家模拟卷（除肖八肖四外全用小程序刷选）。</li>
+            </ul>
+          `;
+          container.appendChild(avoid);
+        }
+      }
+
+      // Switch Main Tab
+      function renderTabs() {
+        document.querySelectorAll(".main-tab").forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = `main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border ${
+            active ? "tab-active border-slate-900 shadow-xs" : "tab-inactive border-slate-200"
+          }`;
+        });
+        document.querySelectorAll(".view-panel").forEach(panel => {
+          panel.classList.toggle("hidden", panel.id !== `view-${state.activeTab}`);
+        });
+
+        if (state.activeTab === "overview") {
+          renderGantt();
+          renderHoursChart();
+        } else if (state.activeTab === "stages") {
+          renderStagesView();
+        } else if (state.activeTab === "exam") {
+          renderExamCharts();
+        } else if (state.activeTab === "teachers") {
+          renderTeachersBooksView();
+        }
+      }
+
+      // Export Markdown to Clipboard
+      function exportMarkdown() {
+        const stages = getStagesData();
+        const lines = [
+          `# 2028 考研公共课全景核对清单（${state.math.toUpperCase()} / ${state.eng.toUpperCase()} / ${state.pol}）`,
+          ""
+        ];
+        stages.forEach(st => {
+          lines.push(`## ${st.badge}：${st.title}（${st.time}｜${st.hours}）`);
+          lines.push(`- 目的：${st.why}`);
+          lines.push(`### 执行动作`);
+          st.tasks.forEach(t => lines.push(`- [${state.checked[t.id] ? "x" : " "}] ${t.text}`));
+          lines.push(`### 阶段目标`);
+          st.goals.forEach(g => lines.push(`- [${state.checked[g.id] ? "x" : " "}] ${g.text}`));
+          lines.push("");
+        });
+        const md = lines.join("\n");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md)
+            .then(() => showToast("已复制 Markdown 清单，可直接粘贴进 GoodNotes / 笔记！"))
+            .catch(() => fallbackCopy(md));
+        } else {
+          fallbackCopy(md);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("已复制 Markdown 清单到剪贴板！");
+        } catch (e) {
+          showToast("复制失败，请手动选中复制。");
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Bind Event Listeners
+      function bindEvents() {
+        document.querySelectorAll(".track-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state[btn.dataset.track] = btn.dataset.val;
+            saveState();
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll(".main-tab").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.activeTab = btn.dataset.tab;
+            saveState();
+            renderTabs();
+          });
+        });
+
+        document.querySelectorAll(".subj-filter-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.subjFilter = btn.dataset.subjFilter;
+            saveState();
+            renderStagesView();
+          });
+        });
+
+        document.getElementById("btnToggleUnchecked").addEventListener("click", () => {
+          state.onlyUnchecked = !state.onlyUnchecked;
+          saveState();
+          renderStagesView();
+        });
+
+        document.querySelectorAll(".tb-mode-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.tbMode = btn.dataset.tbMode;
+            saveState();
+            renderTeachersBooksView();
+          });
+        });
+
+        document.querySelectorAll(".tb-subj-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.tbSubj = btn.dataset.tbSubj;
+            saveState();
+            renderTeachersBooksView();
+          });
+        });
+
+        document.getElementById("btnExportDesktop").addEventListener("click", exportMarkdown);
+        document.getElementById("btnExportMobile").addEventListener("click", exportMarkdown);
+
+        const modal = document.getElementById("resetModal");
+        const openModal = () => { modal.classList.remove("hidden"); modal.classList.add("flex"); };
+        const closeModal = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
+
+        document.getElementById("btnResetOpen").addEventListener("click", openModal);
+        document.getElementById("btnResetMobile").addEventListener("click", openModal);
+        document.getElementById("btnResetCancel").addEventListener("click", closeModal);
+        document.getElementById("btnResetConfirm").addEventListener("click", () => {
+          state.checked = {};
+          saveState();
+          closeModal();
+          renderAll();
+          showToast("已清空所有打卡与购书勾选进度");
+        });
+
+        const syncModal = document.getElementById("syncModal");
+        const syncInput = document.getElementById("syncCodeInput");
+        const syncErr = document.getElementById("syncErrorMsg");
+        const openSync = () => {
+          syncErr.classList.add("hidden");
+          syncInput.value = "";
+          syncModal.classList.remove("hidden");
+          syncModal.classList.add("flex");
+        };
+        const closeSync = () => {
+          syncModal.classList.add("hidden");
+          syncModal.classList.remove("flex");
+        };
+        document.getElementById("btnSyncDesktop").addEventListener("click", openSync);
+        document.getElementById("btnSyncMobile").addEventListener("click", openSync);
+        document.getElementById("btnSyncClose").addEventListener("click", closeSync);
+
+        document.getElementById("btnCopySyncCode").addEventListener("click", () => {
+          const payload = JSON.stringify({ math: state.math, eng: state.eng, pol: state.pol, checked: state.checked });
+          const code = "KY28:" + btoa(unescape(encodeURIComponent(payload)));
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code)
+              .then(() => showToast("进度码已复制，发到另一台设备粘贴即可同步！"))
+              .catch(() => fallbackCopy(code));
+          } else {
+            fallbackCopy(code);
+          }
+        });
+
+        document.getElementById("btnImportSyncCode").addEventListener("click", () => {
+          const raw = (syncInput.value || "").trim();
+          if (!raw.startsWith("KY28:")) {
+            syncErr.textContent = "格式不正确，请粘贴以 KY28: 开头的完整进度码。";
+            syncErr.classList.remove("hidden");
+            return;
+          }
+          try {
+            const decoded = decodeURIComponent(escape(atob(raw.slice(5))));
+            const data = JSON.parse(decoded);
+            if (!data || typeof data.checked !== "object") throw new Error("invalid");
+            if (["math1", "math2", "math3"].includes(data.math)) state.math = data.math;
+            if (["eng1", "eng2"].includes(data.eng)) state.eng = data.eng;
+            if (["polA", "polB", "polC"].includes(data.pol)) state.pol = data.pol;
+            state.checked = data.checked;
+            saveState();
+            closeSync();
+            renderAll();
+            showToast("跨设备进度已成功同步！");
+          } catch (e) {
+            syncErr.textContent = "解析失败，请检查是否完整复制了进度码。";
+            syncErr.classList.remove("hidden");
+          }
+        });
+      }
+
+      function renderAll() {
+        renderTrackControls();
+        updateProgressUI();
+        renderTabs();
+      }
+
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
